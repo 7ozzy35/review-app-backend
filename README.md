@@ -1,0 +1,207 @@
+## Product Review System (Spring Boot)
+
+Bu proje, ürünler için yorum (review) yazabildiğim, puan verebildiğim ve ürünlerin ortalama puanlarını otomatik hesaplatabildiğim bir **öğrenme amaçlı backend** uygulamasıdır. Hem Spring Boot mimarisini hem de JWT tabanlı güvenliği pratik ederek geliştirdim.
+
+### Amaçlarım
+
+- Spring Boot ile katmanlı mimariyi (controller–service–repository) öğrenmek
+- JPA/Hibernate ile entity–relation mantığını pekiştirmek
+- JWT ile kimlik doğrulama ve yetkilendirme akışını anlamak
+- Temiz, okunabilir ve genişletilebilir bir proje yapısı kurmak
+
+### Kullandığım Teknolojiler
+
+- **Java 17**
+- **Spring Boot** (Web, Data JPA, Security, Validation)
+- **H2 Database** (geliştirme ortamı için)
+- **Lombok**
+- **JWT (io.jsonwebtoken)**
+- Maven
+
+---
+
+## Mimari ve Paket Yapısı
+
+Uygulamayı katmanlı ve okunabilir olacak şekilde yapılandırdım:
+
+- `controller`  
+  - HTTP endpoint'leri içeriyor (`AuthController`, `ProductController`, `ReviewController`).
+- `service`  
+  - İş kurallarını barındırıyor (`AuthService`, `ProductService`, `ReviewService` ve implementasyonları).
+- `repository`  
+  - Veritabanı erişimini yönetiyor (`UserRepository`, `ProductRepository`, `ReviewRepository`).
+- `entity`  
+  - Veritabanı tablolarını temsil eden sınıflar (`User`, `Product`, `Review`).
+- `dto`  
+  - Dış dünya ile veri alışverişi için request/response modelleri.
+- `security`  
+  - JWT üretimi, filtreler ve `SecurityConfig` yapılandırması.
+- `exception`  
+  - Özel exception sınıfları ve global exception handler.
+
+Bu yapı sayesinde hem okunabilirliği hem de bakımını kolaylaştırmayı hedefledim.
+
+---
+
+## Kurulum ve Çalıştırma
+
+### Gereksinimler
+
+- Java 17 veya üzeri
+- Maven
+- Bir IDE (Eclipse / IntelliJ IDEA / VS Code)
+
+### Projeyi Çalıştırma
+
+Komut satırından:
+
+```bash
+mvn clean install
+mvn spring-boot:run
+```
+
+veya IDE üzerinden:
+
+- `ReviewAppApplication` sınıfını bularak **Run** ediyorum.
+
+Varsayılan adresler:
+
+- Uygulama: `http://localhost:8080`
+- H2 Console: `http://localhost:8080/h2-console`
+  - JDBC URL: `jdbc:h2:mem:reviewdb`
+  - Username: `sa`
+  - Password: (boş)
+
+---
+
+## Güvenlik ve Roller
+
+Projede JWT tabanlı bir güvenlik yapısı kullandım. Login olan kullanıcıya bir JWT token üretiyorum ve bu token ile korunan endpoint'lere erişim sağlanıyor.
+
+### Roller
+
+- `USER`
+- `ADMIN`
+
+### Endpoint Erişim Kuralları
+
+- **Public (herkese açık):**
+  - `POST /api/auth/register`
+  - `POST /api/auth/login`
+  - `GET /api/products`
+  - `GET /api/products/{id}`
+  - `GET /api/products/{id}/reviews`
+
+- **USER / ADMIN:**
+  - `POST /api/reviews`
+  - `PUT /api/reviews/{id}`
+  - `DELETE /api/reviews/{id}` (kendi yorumu veya admin ise)
+
+- **Sadece ADMIN:**
+  - `POST /api/products`
+  - `PUT /api/products/{id}`
+
+Yetkilendirme hem `SecurityConfig` içinde path bazlı, hem de bazı noktalarda service/controller katmanında ek kontrol mantıklarıyla sağlanıyor.
+
+---
+
+## Örnek API İstekleri
+
+Aşağıdaki örnekleri Postman/Insomnia ile test ederek akışı doğruladım.
+
+### 1. Kayıt Olma (Register)
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+
+{
+  "username": "ahmet123",
+  "email": "ahmet@example.com",
+  "password": "password123",
+  "firstName": "Ahmet",
+  "lastName": "Yılmaz"
+}
+```
+
+### 2. Giriş (Login) ve Token Alma
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "username": "ahmet123",
+  "password": "password123"
+}
+```
+
+Dönen yanıttaki `token` alanını Authorization header'ında kullanıyorum:
+
+```http
+Authorization: Bearer <token>
+```
+
+### 3. Ürün Ekleme (ADMIN)
+
+```http
+POST /api/products
+Authorization: Bearer <admin_token>
+Content-Type: application/json
+
+{
+  "name": "iPhone 15 Pro",
+  "description": "Apple'ın yeni telefonu",
+  "category": "Elektronik",
+  "price": 49999.99
+}
+```
+
+### 4. Review Yazma (USER)
+
+```http
+POST /api/reviews
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "rating": 5,
+  "comment": "Harika bir ürün, çok memnun kaldım!"
+}
+```
+
+### 5. Ürün Detayı ve Rating Kontrolü
+
+```http
+GET /api/products/1
+```
+
+Bu istek ile ürünün `averageRating` ve `reviewCount` alanlarının review'lara göre otomatik güncellendiğini görebiliyorum.
+
+---
+
+## Test Senaryoları (Kısa Özet)
+
+Projeyi doğrulamak için temel olarak şu senaryoları test ettim:
+
+- Kullanıcı kaydı ve login akışı (token üretimi ve doğrulama)
+- Public endpoint'lerin tokensız çalışması
+- Protected ve admin-only endpoint'lerin sadece yetkili kullanıcılarla çalışması
+- Ürünlere review yazma/güncelleme/silme
+- Review sonrası ürün `averageRating` ve `reviewCount` değerlerinin güncellenmesi
+- Validation ve global exception handling ile anlamlı hata mesajları dönmesi
+
+---
+
+## Gelecek Geliştirmeler
+
+Bu projeyi bir temel olarak gördüğüm için ileride ekleyebileceğim bazı geliştirmeler:
+
+- Unit test ve integration test'ler
+- Swagger / OpenAPI ile otomatik API dokümantasyonu
+- Pagination ve filtreleme (kategoriye göre ürün arama vb.)
+- Gerçek PostgreSQL entegrasyonu ve Docker ile containerize etme
+
+Bu haliyle proje hem benim için güzel bir öğrenme alanı hem de portföyümde yer verebileceğim temiz bir Spring Boot backend örneği oldu.
+
