@@ -86,20 +86,20 @@ Projede JWT tabanlı bir güvenlik yapısı kullandım. Login olan kullanıcıya
 ### Endpoint Erişim Kuralları
 
 - **Public (herkese açık):**
-  - `POST /api/auth/register`
-  - `POST /api/auth/login`
-  - `GET /api/products`
-  - `GET /api/products/{id}`
-  - `GET /api/products/{id}/reviews`
+  - `POST /api/v1/auth/register`
+  - `POST /api/v1/auth/login`
+  - `GET /api/v1/products`
+  - `GET /api/v1/products/{id}`
+  - `GET /api/v1/products/{id}/reviews`
 
 - **USER / ADMIN:**
-  - `POST /api/reviews`
-  - `PUT /api/reviews/{id}`
-  - `DELETE /api/reviews/{id}` (kendi yorumu veya admin ise)
+  - `POST /api/v1/reviews`
+  - `PUT /api/v1/reviews/{id}`
+  - `DELETE /api/v1/reviews/{id}` (kendi yorumu veya admin ise)
 
 - **Sadece ADMIN:**
-  - `POST /api/products`
-  - `PUT /api/products/{id}`
+  - `POST /api/v1/products`
+  - `PUT /api/v1/products/{id}`
 
 Yetkilendirme hem `SecurityConfig` içinde path bazlı, hem de bazı noktalarda service/controller katmanında ek kontrol mantıklarıyla sağlanıyor.
 

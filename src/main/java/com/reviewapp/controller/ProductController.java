@@ -19,51 +19,61 @@ import com.reviewapp.dto.response.ReviewResponseDto;
 import com.reviewapp.service.ProductService;
 import com.reviewapp.service.ReviewService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/v1/products")
+@Tag(name = "Product", description = "Ürün yönetimi API'leri")
 public class ProductController {
 
-    private final ProductService productService;
-    private final ReviewService reviewService;
+	private final ProductService productService;
+	private final ReviewService reviewService;
 
-    public ProductController(ProductService productService, ReviewService reviewService) {
-        this.productService = productService;
-        this.reviewService = reviewService;
-    }
+	public ProductController(ProductService productService, ReviewService reviewService) {
+		this.productService = productService;
+		this.reviewService = reviewService;
+	}
 
-    @GetMapping
-    public ResponseEntity<List<ProductResponseDto>> getAllProducts() {
-        
-        List <ProductResponseDto> products = productService.getAllProducts();
-        return ResponseEntity.ok(products);
-    }
+	@GetMapping
+	@Operation(summary = "Tüm ürünleri listeler", description = "Sistemdeki tüm ürünleri döndürür")
+	@ApiResponse(responseCode = "200", description = "Başarılı")
+	public ResponseEntity<List<ProductResponseDto>> getAllProducts() {
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductResponseDto> getProductById(@PathVariable Long id) {
-        ProductResponseDto product = productService.getProductById(id);
-        return ResponseEntity.ok(product);
-    }
+		List<ProductResponseDto> products = productService.getAllProducts();
+		return ResponseEntity.ok(products);
+	}
 
-    @GetMapping("/{id}/reviews")
-    public ResponseEntity<List<ReviewResponseDto>> getReviewsByProductId(@PathVariable Long id) {
-        List <ReviewResponseDto> reviews = reviewService.getReviewsByProductId(id);
-        return ResponseEntity.ok(reviews);
-    }
+	@GetMapping("/{id}")
+	@Operation(summary = "Belirli bir ürünün detay bilgilerini döndürür")
+    @ApiResponse(responseCode = "200", description = "Ürün bulundu")
+    @ApiResponse(responseCode = "404", description = "Ürün bulunamadı")
+	public ResponseEntity<ProductResponseDto> getProductById(@PathVariable Long id) {
+		ProductResponseDto product = productService.getProductById(id);
+		return ResponseEntity.ok(product);
+	}
 
-    @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ProductResponseDto> createProduct(@Valid @RequestBody ProductRequestDto request) {
-        ProductResponseDto product = productService.createProduct(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(product);
-    }
+	@GetMapping("/{id}/reviews")
+	public ResponseEntity<List<ReviewResponseDto>> getReviewsByProductId(@PathVariable Long id) {
+		List<ReviewResponseDto> reviews = reviewService.getReviewsByProductId(id);
+		return ResponseEntity.ok(reviews);
+	}
 
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ProductResponseDto> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequestDto request) {
-        ProductResponseDto product = productService.updateProduct(id, request);
-        return ResponseEntity.ok(product);
-    }
+	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ProductResponseDto> createProduct(@Valid @RequestBody ProductRequestDto request) {
+		ProductResponseDto product = productService.createProduct(request);
+		return ResponseEntity.status(HttpStatus.CREATED).body(product);
+	}
+
+	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<ProductResponseDto> updateProduct(@PathVariable Long id,
+			@Valid @RequestBody ProductRequestDto request) {
+		ProductResponseDto product = productService.updateProduct(id, request);
+		return ResponseEntity.ok(product);
+	}
 
 }
