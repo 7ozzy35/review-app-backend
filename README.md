@@ -43,6 +43,25 @@ Bu yapı sayesinde hem okunabilirliği hem de bakımını kolaylaştırmayı hed
 
 ---
 
+## Frontend (Basit SPA Arayüzü)
+
+Backend'in üzerine modern ve sade bir **SPA tarzı** arayüz ekledim. Bu arayüz, Spring Boot'un `static` klasöründen servis edilen klasik bir HTML+JS uygulaması:
+
+- `src/main/resources/static/index.html`
+- `src/main/resources/static/assets/js/main.js`
+- `src/main/resources/static/assets/js/api.js`
+- `src/main/resources/static/assets/js/components.js`
+
+Öne çıkan özellikler:
+
+- Ürün listesini ve ürün detayını API üzerinden çekip ekranda gösterme
+- Ürüne ait review'ları listeleme
+- Login / register formları ile JWT token alma ve localStorage'da saklama
+- Auth gerektiren isteklerde (review ekleme/güncelleme/silme gibi) header'a otomatik token ekleme
+- Basit ama modern, responsive sayfa düzeni
+
+---
+
 ## Kurulum ve Çalıştırma
 
 ### Gereksinimler
@@ -192,13 +211,26 @@ Projeyi doğrulamak için temel olarak şu senaryoları test ettim:
 - Review sonrası ürün `averageRating` ve `reviewCount` değerlerinin güncellenmesi
 - Validation ve global exception handling ile anlamlı hata mesajları dönmesi
 
+### Unit Test Altyapısı
+
+Backend tarafında JUnit 5 ve Mockito ile **servis katmanına yönelik unit testler** eklemeye başladım:
+
+- `ReviewServiceImpl` için:
+  - `createReview` metodu:
+    - Geçerli istekle başarılı review oluşturma
+    - Aynı kullanıcının aynı ürüne ikinci kez yorum atma denemesinde `DuplicateResourceException` fırlatılması
+    - Kullanıcı bulunamadığında `ResourceNotFoundException` fırlatılması
+
+
+Bu testlerde repository ve diğer servis bağımlılıklarını mock'layarak sadece iş kurallarını izole şekilde test ediyorum. İlerleyen aşamada kapsamı artırıp, repository ve API seviyesinde entegrasyon testleri de eklemeyi planlıyorum.
+
 ---
 
 ## Gelecek Geliştirmeler
 
 Bu projeyi bir temel olarak gördüğüm için ileride ekleyebileceğim bazı geliştirmeler:
 
-- Unit test ve integration test'ler
+- Unit test kapsamını genişletmek ve integration test'ler eklemek
 - Swagger / OpenAPI ile otomatik API dokümantasyonu
 - Pagination ve filtreleme (kategoriye göre ürün arama vb.)
 - Gerçek PostgreSQL entegrasyonu ve Docker ile containerize etme
